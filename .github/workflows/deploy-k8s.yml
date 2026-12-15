@@ -7,9 +7,9 @@ on:
       - completed
 
 env:
-  PROJECT_ID: dgi-cosmic-20251210-1542
+  PROJECT_ID: project-2fffb7b5-21f7-4b07-a95
   CLUSTER_NAME: dgi-cluster
-  REGION: us-central1
+  ZONE: us-central1-a
   NAMESPACE: production
 
   REGISTRY: ghcr.io
@@ -20,6 +20,9 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
 
     steps:
@@ -28,7 +31,8 @@ jobs:
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: projects/806538275577/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: gha-deployer@project-2fffb7b5-21f7-4b07-a95.iam.gserviceaccount.com
 
       - name: Setup gcloud CLI
         uses: google-github-actions/setup-gcloud@v1
@@ -37,7 +41,7 @@ jobs:
         run: gcloud components install gke-gcloud-auth-plugin
 
       - name: Configure kubectl
-        run: gcloud container clusters get-credentials ${{ env.CLUSTER_NAME }} --region ${{ env.REGION }} --project ${{ env.PROJECT_ID }}
+        run: gcloud container clusters get-credentials ${{ env.CLUSTER_NAME }} --zone ${{ env.ZONE }} --project ${{ env.PROJECT_ID }}
 
       - name: Export IMAGE_TAG from workflow_run SHA
         run: echo "IMAGE_TAG=${{ github.event.workflow_run.head_sha }}" >> $GITHUB_ENV
