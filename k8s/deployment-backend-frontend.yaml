@@ -5,6 +5,11 @@ metadata:
   namespace: production
 spec:
   replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: dgi-netwatch-backend
@@ -28,7 +33,7 @@ spec:
               value: "/app/db/surveillance.db"
           resources:
             requests:
-              cpu: "100m"
+              cpu: "25m"
               memory: "128Mi"
           volumeMounts:
             - name: db-volume
@@ -66,5 +71,5 @@ spec:
               value: "http://dgi-netwatch-backend:3001"
           resources:
             requests:
-              cpu: "100m"
+              cpu: "25m"
               memory: "128Mi"
